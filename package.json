@@ -1,0 +1,12 @@
+{
+  "name": "stardima-nuvio-addon",
+  "version": "1.0.0",
+  "description": "Stremio/Nuvio addon for StarDima dubbed content",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
