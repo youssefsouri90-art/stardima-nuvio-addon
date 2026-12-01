@@ -1,42 +1,21 @@
 const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
-async function __proxiedFetch(url, init = {}) {
+async function __proxiedFetch(url, init) {
   const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
   const rawUrl = String(url);
-  const baseHeaders = {
-    "User-Agent":
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept":
-      "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "ar,en-US;q=0.9,en;q=0.8"
-  };
-
-  if (!proxyBase) {
-    return __origFetch(rawUrl, {
-      ...init,
-      headers: { ...baseHeaders, ...(init && init.headers ? init.headers : {}) }
-    });
+  if (!proxyBase || rawUrl.startsWith(proxyBase)) {
+    console.log("[PROXY_DEBUG] DIRECT (no proxyBase) rawUrl=", rawUrl);
+  return __origFetch(rawUrl, init);
   }
-
-  const targetUrl = rawUrl.startsWith(proxyBase)
-    ? (() => {
-        try {
-          const u = new URL(rawUrl);
-          return u.searchParams.get("url") || rawUrl;
-        } catch (_) {
-          return rawUrl;
-        }
-      })()
-    : rawUrl;
-
   const proxied = proxyBase.includes("{url}")
-    ? proxyBase.replace("{url}", encodeURIComponent(targetUrl))
-    : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(targetUrl);
-
-  return __origFetch(proxied, {
-    method: init && init.method ? init.method : "GET",
-    headers: baseHeaders
-  });
+    ? proxyBase.replace("{url}", encodeURIComponent(rawUrl))
+    : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(rawUrl);
+  console.log("[PROXY_DEBUG] proxyBase=", JSON.stringify(proxyBase), "-> proxied=", proxied);
+  return __origFetch(proxied, init);
 }
+
+
+
+
 
 const { BASE, PREFIX, UA_HEADERS } = require("../config");
 const { absUrl, stripTags, decodeHtmlEntities } = require("../utils/html");
