@@ -167,13 +167,17 @@ async function getCatalog(type, idOrExtra = {}, maybeExtra = {}) {
     const pageUrl = buildPageUrl(basePath, page, cleanSearch);
     const res = await fetch(pageUrl, {
       headers: Object.assign({}, UA_HEADERS, {
-        Referer: BASE + "/"
+        "Referer": BASE + "/",
+        "Origin": BASE,
+        "Upgrade-Insecure-Requests": "1",
+        "Cache-Control": "no-cache"
       })
     });
 
     if (!res.ok) {
       if (collected.length === 0 && page === 1) {
-        throw new Error(`HTTP ${res.status} on ${pageUrl}`);
+        console.warn(`[WARN] ${pageUrl} returned HTTP ${res.status} (likely datacenter IP block)`);
+        return [];
       }
       break;
     }
