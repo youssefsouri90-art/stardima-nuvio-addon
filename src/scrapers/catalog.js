@@ -165,7 +165,14 @@ async function getCatalog(type, idOrExtra = {}, maybeExtra = {}) {
 
   while (collected.length < skip + PAGE_SIZE && page <= lastPage && emptyPages < 2) {
     const pageUrl = buildPageUrl(basePath, page, cleanSearch);
-    const res = await fetch(pageUrl, {
+    const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
+    const requestUrl = proxyBase
+      ? (proxyBase.includes("{url}")
+          ? proxyBase.replace("{url}", encodeURIComponent(pageUrl))
+          : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(pageUrl))
+      : pageUrl;
+
+    const res = await fetch(requestUrl, {
       headers: Object.assign({}, UA_HEADERS, {
         "Referer": BASE + "/",
         "Origin": BASE,
