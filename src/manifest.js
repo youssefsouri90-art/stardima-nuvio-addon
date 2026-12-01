@@ -5,7 +5,7 @@ module.exports = {
   version: "1.0.0",
   name: "StarDima المدبلج",
   description: "كاتالوج وميتا وروابط مشاهدة للمحتوى المدبلج من StarDima بدون TMDB",
-  resources: ["catalog", "meta", "stream"],
+  resources: ["catalog", "meta", "stream", "subtitles"],
   types: ["series", "movie"],
   idPrefixes: [PREFIX],
   catalogs: [
