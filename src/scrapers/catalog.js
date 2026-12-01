@@ -2,6 +2,20 @@
 const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
 async function __proxiedFetch(url, init) {
   const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
+  const rawUrl = String(url);
+  if (!proxyBase || rawUrl.startsWith(proxyBase)) {
+    return __origFetch(rawUrl, init);
+  }
+  const proxied = proxyBase.includes("{url}")
+    ? proxyBase.replace("{url}", encodeURIComponent(rawUrl))
+    : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(rawUrl);
+  return __origFetch(proxied, init);
+}
+
+
+const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
+async function __proxiedFetch(url, init) {
+  const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
   if (!proxyBase) return __origFetch(url, init);
   const target = String(url);
   const proxied = proxyBase.includes("{url}")
