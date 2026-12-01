@@ -3,11 +3,13 @@ async function __proxiedFetch(url, init) {
   const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
   const rawUrl = String(url);
   if (!proxyBase || rawUrl.startsWith(proxyBase)) {
-    return __origFetch(rawUrl, init);
+    console.log("[PROXY_DEBUG] DIRECT (no proxyBase) rawUrl=", rawUrl);
+  return __origFetch(rawUrl, init);
   }
   const proxied = proxyBase.includes("{url}")
     ? proxyBase.replace("{url}", encodeURIComponent(rawUrl))
     : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(rawUrl);
+  console.log("[PROXY_DEBUG] proxyBase=", JSON.stringify(proxyBase), "-> proxied=", proxied);
   return __origFetch(proxied, init);
 }
 
