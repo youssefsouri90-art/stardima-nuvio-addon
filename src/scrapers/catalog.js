@@ -1,4 +1,3 @@
-
 const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
 async function __proxiedFetch(url, init) {
   const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
@@ -13,16 +12,8 @@ async function __proxiedFetch(url, init) {
 }
 
 
-const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
-async function __proxiedFetch(url, init) {
-  const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
-  if (!proxyBase) return __origFetch(url, init);
-  const target = String(url);
-  const proxied = proxyBase.includes("{url}")
-    ? proxyBase.replace("{url}", encodeURIComponent(target))
-    : proxyBase.replace(//+$/, "") + "?url=" + encodeURIComponent(target);
-  return __origFetch(proxied, init);
-}
+
+
 
 const { BASE, PREFIX, UA_HEADERS } = require("../config");
 const { absUrl, stripTags, decodeHtmlEntities } = require("../utils/html");
