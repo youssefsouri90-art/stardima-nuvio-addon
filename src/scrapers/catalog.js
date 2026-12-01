@@ -1,3 +1,15 @@
+
+const __origFetch = typeof fetch === "function" ? fetch : globalThis.fetch;
+async function __proxiedFetch(url, init) {
+  const proxyBase = String(process.env.FETCH_PROXY_URL || "").trim();
+  if (!proxyBase) return __origFetch(url, init);
+  const target = String(url);
+  const proxied = proxyBase.includes("{url}")
+    ? proxyBase.replace("{url}", encodeURIComponent(target))
+    : proxyBase.replace(//+$/, "") + "?url=" + encodeURIComponent(target);
+  return __origFetch(proxied, init);
+}
+
 const { BASE, PREFIX, UA_HEADERS } = require("../config");
 const { absUrl, stripTags, decodeHtmlEntities } = require("../utils/html");
 
@@ -172,7 +184,7 @@ async function getCatalog(type, idOrExtra = {}, maybeExtra = {}) {
           : proxyBase.replace(/\/+$/, "") + "?url=" + encodeURIComponent(pageUrl))
       : pageUrl;
 
-    const res = await fetch(requestUrl, {
+    const res = await __proxiedFetch(requestUrl, {
       headers: Object.assign({}, UA_HEADERS, {
         "Referer": BASE + "/",
         "Origin": BASE,
@@ -224,7 +236,7 @@ async function getCatalog(type, idOrExtra = {}, maybeExtra = {}) {
   // إذا لم ترجع صفحة القسم شيئاً في البحث/الصفحة الأولى، جرّب الصفحة الرئيسية كاحتياطي
   if (collected.length === 0 && !cleanSearch && skip === 0) {
     try {
-      const homeRes = await fetch(BASE + "/", {
+      const homeRes = await __proxiedFetch(BASE + "/", {
         headers: Object.assign({}, UA_HEADERS, { Referer: BASE + "/" })
       });
       if (homeRes.ok) {
